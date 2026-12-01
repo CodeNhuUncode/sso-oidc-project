@@ -49,7 +49,7 @@ def home(request: Request):
     <div style="font-family:Arial;max-width:820px;margin:30px auto;">
         <h2>App 2 Admin - Bảng điều khiển &amp; Kiểm thử RBAC / JWT</h2>
         <p><b>Tài khoản SSO:</b> {u.get("preferred_username")} | <b>Roles:</b> {roles} | <b>Audience (aud):</b> {u.get("aud")}</p>
-        <p><b>Access Token hiện tại (sống 60s):</b></p>
+        <p><b>Access Token hiện tại:</b></p>
         <textarea id="t" rows="4" style="width:100%;font-size:12px;">{tok}</textarea>
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" onclick="callApi('/api/reports','GET')" style="padding:8px 12px;cursor:pointer;">1. GET /api/reports (User &amp; Admin)</button>
@@ -71,7 +71,7 @@ def home(request: Request):
                 const text = await res.text();
                 let formatted = text;
                 try {{ formatted = JSON.stringify(JSON.parse(text), null, 2); }} catch (e) {{}}
-                out.textContent = "HTTP Status: " + res.status + " " + res.statusText + "\n" + formatted;
+                out.textContent = "HTTP Status: " + res.status + " " + res.statusText + "\\n" + formatted;
             }} catch (err) {{
                 out.textContent = "Lỗi kết nối: " + err;
             }}
@@ -79,6 +79,7 @@ def home(request: Request):
         </script>
     </div>
     """
+
 
 @app.get("/login")
 def login():
