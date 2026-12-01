@@ -2,7 +2,7 @@
   "realm": "enterprise-sso",
   "enabled": true,
   "sslRequired": "none",
-  "accessTokenLifespan": 60,
+  "accessTokenLifespan": 120,
   "ssoSessionIdleTimeout": 1800,
   "roles": {
     "realm": [
