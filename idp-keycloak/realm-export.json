@@ -61,9 +61,9 @@
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
-      "secret": "app1-secret-key-2026",
+      "secret": "${APP1_CLIENT_SECRET}",
       "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://localhost:3001/callback"
       ],
@@ -72,7 +72,9 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3001/*"
+        "post.logout.redirect.uris": "http://localhost:3001/",
+        "backchannel.logout.url": "http://app1-portal:3001/backchannel-logout",
+        "backchannel.logout.session.required": "true"
       },
       "defaultClientScopes": [
         "openid",
@@ -119,8 +121,29 @@
             "access.token.claim": "true",
             "userinfo.token.claim": "true"
           }
+        },
+        {
+          "name": "app1-audience-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "app1-portal",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "consentRequired": false,
+          "config": {
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
         }
-      ]
+      ],
+      "frontchannelLogout": false
     },
     {
       "clientId": "app2-admin",
@@ -128,9 +151,9 @@
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
-      "secret": "app2-secret-key-2026",
+      "secret": "${APP2_CLIENT_SECRET}",
       "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": true,
+      "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://localhost:3002/callback"
       ],
@@ -139,7 +162,9 @@
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3002/*"
+        "post.logout.redirect.uris": "http://localhost:3002/",
+        "backchannel.logout.url": "http://app2-admin:3002/backchannel-logout",
+        "backchannel.logout.session.required": "true"
       },
       "defaultClientScopes": [
         "openid",
@@ -199,8 +224,19 @@
             "access.token.claim": "true",
             "userinfo.token.claim": "true"
           }
+        },
+        {
+          "name": "sub",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "consentRequired": false,
+          "config": {
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
         }
-      ]
+      ],
+      "frontchannelLogout": false
     }
   ],
   "users": [

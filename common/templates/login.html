@@ -114,17 +114,17 @@
         <div class="org-label">TechCorp Internal</div>
         <h1>{{ app_name }}</h1>
         <p class="subtitle">
-            Cong thong tin nhan vien - Cong ty Cong nghe TechCorp.<br>
-            Dang nhap tap trung qua Keycloak (OpenID Connect + PKCE S256).
+            {{ "Cổng nhân viên" if app2_url is defined else "Hệ thống quản trị nội bộ" }} - Công ty Công nghệ TechCorp.<br>
+            Đăng nhập tập trung qua Keycloak (OpenID Connect + PKCE S256).
         </p>
 
         <div class="actions">
-            <a href="/login" class="btn btn-primary">Dang nhap SSO (PKCE S256)</a>
-            <a href="{{ app2_url }}" target="_blank" class="btn btn-secondary">Mo App 2 (Admin)</a>
+            <a href="/login" class="btn btn-primary">Đăng nhập / Đồng bộ phiên SSO</a>
+            <a href="{{ app2_url | default("http://localhost:3001") }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">{{ "Mở App 2 Admin" if app2_url is defined else "Quay lại App 1 Portal" }}</a>
         </div>
 
-        <p class="note">
-            Giao thuc OAuth 2.0 Authorization Code ket hop PKCE (SHA-256).
+        <p class="note">Trạng thái: Chưa xác thực cục bộ.<br>
+            Giao thức OAuth 2.0 Authorization Code kết hợp PKCE (SHA-256).
         </p>
     </div>
 

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block content %}
+
+<nav class="navbar">
+    <a href="/" class="navbar-brand">{{ app_name }}</a>
+    <div class="navbar-right">
+        <span class="user-greeting">
+            Xin chào, <strong>{{ username }}</strong>
+        </span>
+        <a href="/logout" class="btn btn-danger">
+            Đăng xuất (SLO)
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Tài khoản SSO</h2>
+        <p class="card-desc">
+            Thông tin tài khoản, vai trò và audience
+            từ Access Token đã xác minh.
+        </p>
+
+        <table class="info-table">
+            <tr>
+                <th>Tên đăng nhập</th>
+                <td>{{ username }}</td>
+            </tr>
+            <tr>
+                <th>Vai trò (Roles)</th>
+                <td>
+                    {% for role in roles %}
+                    <span class="role-tag">{{ role }}</span>
+                    {% else %}
+                    Không có vai trò
+                    {% endfor %}
+                </td>
+            </tr>
+            <tr>
+                <th>Audience (aud)</th>
+                <td>{{ audience }}</td>
+            </tr>
+            <tr>
+                <th>Trạng thái</th>
+                <td>Đã xác thực cục bộ</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Kiểm thử SSO và Access Token</h2>
+
+        <p class="card-desc">
+            Access Token có thời hạn 120 giây theo
+            cấu hình Realm. Có thể thay thế token
+            để kiểm thử Audience và JWT.
+        </p>
+
+        <div class="btn-group">
+            <a href="http://localhost:3001"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-primary">
+                Quay lại App 1 Portal
+            </a>
+
+            <button type="button" class="btn"
+                    onclick="restoreToken()">
+                Khôi phục Access Token
+            </button>
+
+            <a href="/logout" class="btn btn-danger">
+                Đăng xuất tập trung (SLO)
+            </a>
+        </div>
+
+        <div style="margin-top:14px">
+            <label for="t"
+                   style="font-size:13px;font-weight:600">
+                Access Token:
+            </label>
+
+            <textarea id="t" class="token-box"
+                      rows="4">{{ access_token }}</textarea>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Kiểm thử phân quyền RBAC / JWT</h2>
+
+        <p class="card-desc">
+            Gửi Access Token đến các API được bảo vệ.
+            Các API sử dụng dữ liệu nghiệp vụ mô phỏng.
+        </p>
+
+        <div class="api-row">
+            <button type="button" class="btn"
+                onclick="callApi('/api/reports','GET')">
+                1. GET /api/reports
+            </button>
+            <span class="api-role">User &amp; Admin</span>
+        </div>
+
+        <div class="api-row">
+            <button type="button" class="btn"
+                onclick="callApi('/api/system-config','POST')">
+                2. POST /api/system-config
+            </button>
+            <span class="api-role">Chỉ Admin</span>
+        </div>
+
+        <div class="api-row">
+            <button type="button" class="btn"
+                onclick="callApi('/api/audit-logs','GET')">
+                3. GET /api/audit-logs
+            </button>
+            <span class="api-role">Chỉ Admin</span>
+        </div>
+
+        <div id="o" class="api-result"
+             aria-live="polite"></div>
+    </div>
+
+</div>
+
+<p class="footer">
+    TechCorp - App 2 Admin | Đề tài 12:
+    Mô hình đăng nhập tập trung OIDC và OAuth 2.0
+</p>
+
+<script>
+const originalToken = document.getElementById("t").value;
+
+function restoreToken() {
+    document.getElementById("t").value = originalToken;
+    const out = document.getElementById("o");
+    out.className = "api-result";
+    out.textContent = "";
+}
+
+async function callApi(url, method) {
+    const out = document.getElementById("o");
+
+    out.className = "api-result loading";
+    out.textContent = "Đang gửi " + method + " " + url;
+
+    try {
+        const token = document.getElementById("t").value.trim();
+
+        const res = await fetch(url, {
+            method: method,
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const text = await res.text();
+        let formatted = text;
+
+        try {
+            formatted = JSON.stringify(JSON.parse(text), null, 2);
+        } catch (e) {}
+
+        out.className = res.ok
+            ? "api-result success"
+            : "api-result error";
+
+        const statusNames = {
+            200: "OK",
+            401: "Unauthorized",
+            403: "Forbidden"
+        };
+
+        out.textContent =
+            "HTTP " + res.status + " " +
+            (res.statusText || statusNames[res.status] || "") +
+            "\n" + formatted;
+
+    } catch (err) {
+        out.className = "api-result error";
+        out.textContent = "Lỗi kết nối: " + err.message;
+    }
+}
+</script>
+{% endblock %}

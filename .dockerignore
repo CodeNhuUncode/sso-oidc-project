@@ -1,0 +1,17 @@
+.git
+.env
+**/.env
+**/__pycache__
+**/*.pyc
+.venv
+venv
+**/.venv
+**/venv
+docs-and-tests
+
+**/.env.*
+**/*.patch
+**/*.zip
+**/*.pem
+**/*.key
+**/.pytest_cache
